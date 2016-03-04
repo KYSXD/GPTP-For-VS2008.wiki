@@ -13,16 +13,15 @@ This tutorial will explain how to implement the same behaviour with **GPTP**.
 
 In _firegraft_, we can change the four (five for zerg)
 initial units, but we can't increase the amount of initial units.
-
 With the current **GPTP**
 we can't modify directly the amount of workers we want.
 
 So, with a few tricks,
 we are going to recreate an increase in the initial worker amount:
 
-We are going to check if the game isn't a custom game,
+Check if the game isn't a custom game,
 search for the first building of each player
-(_Command Center_, _Nexus_, etc.)
+(_Command Center_, _Nexus_, etc.),
 check the race
 (_Terran_, _Protoss_, _Zerg_)
 and create _X_ number of units
@@ -42,7 +41,8 @@ that we are going to use eventually:
 + `*GAME_TYPE`
 + `*firstVisibleUnit`
 
-These are handled by StarCraft internally.
+These are handled by StarCraft internally
+and can be found in `scbwdata.h`.
 
 **Step 1:**
 _Find the first frame of the current game._
@@ -100,7 +100,8 @@ We are going to check all the units in the map, this is achieved with a _for_ lo
 
 Here we check all units in the map,
 starting from `*firstVisibleUnit`
-(the first visible unit that StarCraft stores).
+(the first visible unit that StarCraft stores
+and first node of "visible units" _linked list_).
 
 Because the player starts with only one building,
 we only need to check if the unit is a grounded building.
@@ -144,11 +145,13 @@ The `CUnit` structure has a function for this:
 `getRace()`.
 To get the value we need to write the lines:
 
+	CUnit *base;
 	base->getRace();
 
 By the way, for future use, we need the _id_ of the player who owns the unit,
 the `CUnit` structure stores this in `playerId`:
 
+	CUnit *base;
 	base->playerId;
 
 
@@ -255,6 +258,7 @@ By default we are going to initialize `newUnitId` to `UnitId::None`.
 _Create the new unit_
 
 _We are almost done!_
+
 We have located the first building's race and we now have the new unit id,
 so we are going to create the unit
 if `newUnitId` isn't `UnitId::None`.
@@ -272,7 +276,7 @@ in this example we are going to set it to _12_:
 	int newUnitsAmount = 12;
 
 We also need a _create unit_ function.
-SCBW has one, this is in the `scbw` _namespace:
+SC:BW has one, this is in the `scbw` _namespace_:
 
 	scbw::createUnitAtPos(u16 unitType, u16 playerId, u32 x, u32 y)
 
