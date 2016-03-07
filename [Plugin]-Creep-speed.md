@@ -11,8 +11,12 @@ This tutorial will explain how to implement the same behaviour with **GPTP**.
 
 ### The idea:
 
-We're going to check if the tile where the unit is located is covered with creep,
-then increase its speed by _X_.
+We're going to check if:
+
++ The unit is a grounded zerg unit
++ The tile where the unit is located is covered with creep
+
+Then increase its speed by _X_.
 
 ### Files edited:
 
