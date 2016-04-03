@@ -176,6 +176,7 @@ continue the last order.
 
 			for(int i = 0; i < 8; i++){
 				bestCaster[i] = getBestCaster(orderId, i);
+				bestCaster[i]->userActionFlags = 0;
 				target_x[i] = 0;
 				target_y[i] = 0;
 				totalCasters[i] = 0;
@@ -194,6 +195,7 @@ continue the last order.
 					if(bestCaster[caster->playerId]
 						&& caster != bestCaster[caster->playerId]) {
 						tryLastOrder(caster);
+						caster->userActionFlags = 0;
 					}
 				}
 			}
@@ -218,8 +220,6 @@ continue the last order.
 			for (CUnit *unit = *firstVisibleUnit; unit; unit = unit->link.next) {
 				//Stores the last order for smartCast
 				saveAsLastOrder(unit);
-				//Reset the user flags (SC doesn't do this every frame)
-				unit->userActionFlags = 0;
 			}
 		}
 
