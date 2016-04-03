@@ -298,7 +298,7 @@ Finally, our code looks like this:
 		if(rallyTarget != NULL
 			&& scbw::canBeEnteredBy(rallyTarget, unit)) {
 			//Order to enter the target
-			unit->orderTo(OrderId::Harvest1, rallyTarget);
+			unit->orderTo(OrderId::EnterTransport, rallyTarget);
 			return;
 		}
 
