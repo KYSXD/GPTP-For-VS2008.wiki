@@ -176,7 +176,9 @@ continue the last order.
 
 			for(int i = 0; i < 8; i++){
 				bestCaster[i] = getBestCaster(orderId, i);
-				bestCaster[i]->userActionFlags = 0;
+				if(bestCaster[i]) {
+					bestCaster[i]->userActionFlags = 0;				
+				}
 				target_x[i] = 0;
 				target_y[i] = 0;
 				totalCasters[i] = 0;
