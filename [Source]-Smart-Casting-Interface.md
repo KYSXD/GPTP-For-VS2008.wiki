@@ -175,7 +175,7 @@ continue the last order.
 			u16 totalCasters[8];
 
 			for(int i = 0; i < 8; i++){
-				bestCaster[i] = getBestCaster(orderId, playerId);
+				bestCaster[i] = getBestCaster(orderId, i);
 				target_x[i] = 0;
 				target_y[i] = 0;
 				totalCasters[i] = 0;
