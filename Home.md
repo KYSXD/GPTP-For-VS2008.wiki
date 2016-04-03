@@ -13,4 +13,8 @@ The available tutorials are:
 - [Smart rally](https://github.com/KYSXD/GPTP-For-VS2008/wiki/%5BPlugin%5D-Smart-rally).
 - [Creep bonus speed](https://github.com/KYSXD/GPTP-For-VS2008/wiki/%5BPlugin%5D-Creep-speed).
 
+And, for non tutorials, you can check the source for specifics plugins:
+
+- [Smart Casting Interface](https://github.com/KYSXD/GPTP-For-VS2008/wiki/[Source]-Smart-Casting-Interface).
+
 More tutorials will be writed soon.
