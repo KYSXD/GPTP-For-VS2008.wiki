@@ -23,8 +23,6 @@ continue the last order.
 
 ### The code:
 
-	/// This is where the magic happens; program your plug-in's core behavior here.
-
 	#include "game_hooks.h"
 	#include <graphics/graphics.h>
 	#include <SCBW/api.h>
@@ -33,7 +31,7 @@ continue the last order.
 	#include "psi_field.h"
 	#include <cstdio>
 
-
+	//Here we stores our helpers for smart casting
 	namespace {
 	  //Get a COrder pointer with the current order
 	  COrder *getCurrentOrder(CUnit *unit) {
@@ -225,7 +223,6 @@ continue the last order.
 
 	namespace hooks {
 
-		/// This hook is called every frame; most of your plugin's logic goes here.
 		bool nextFrame() {
 
 		  if (!scbw::isGamePaused()) { //If the game is not paused
@@ -234,7 +231,6 @@ continue the last order.
 		    graphics::resetAllGraphics();
 		    hooks::updatePsiFieldProviders();
 		    
-
 		    //Runs smart cast for available spellS/orders
 		    manageSmarCast();
 
