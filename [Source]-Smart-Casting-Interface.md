@@ -221,8 +221,8 @@ continue the last order.
 						&& caster != bestCaster[caster->playerId]
 						&& !isPartnerInOrder(bestCaster[caster->playerId], caster, orderId)) {
 						tryLastOrder(caster);
-						caster->userActionFlags = 0;
 					}
+					caster->userActionFlags = 0;
 				}
 			}
 
