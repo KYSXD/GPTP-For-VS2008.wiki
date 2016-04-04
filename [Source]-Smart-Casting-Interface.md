@@ -134,6 +134,29 @@ continue the last order.
 			return false;
 		}
 
+		//Checks of the orderId requires two units (warp archon)
+		bool isCouplesOrder(u8 orderId) {
+			switch(orderId) {
+				case OrderId::WarpingArchon:
+				case OrderId::WarpingDarkArchon:
+					return true;
+					break;
+				default:
+					return false;
+					break;
+			}
+		}
+
+		//Checks if two units are partners in a 2-units order
+		bool isPartnerInOrder(CUnit *unit1, CUnit *unit2, u8 orderId) {
+			if(unit1 && unit2 && isCouplesOrder(orderId)
+				&& unit1->orderTarget.unit == unit2
+				&& unit2->orderTarget.unit == unit1) {
+				return true;
+			}
+			else return false;
+		}
+
 		//Returns the best caster running orderId for player playerId
 		CUnit *getBestCaster(u8 orderId, u8 playerId, bool allowOverrun = false) {
 			CUnit *bestCaster = NULL;
@@ -177,13 +200,13 @@ continue the last order.
 			for(int i = 0; i < 8; i++){
 				bestCaster[i] = getBestCaster(orderId, i);
 				if(bestCaster[i]) {
-					bestCaster[i]->userActionFlags = 0;				
+					bestCaster[i]->userActionFlags = 0;
 				}
 				target_x[i] = 0;
 				target_y[i] = 0;
 				totalCasters[i] = 0;
 			}
-
+	 
 			//Find the best caster
 			//Order other units to continue with the lasts orders
 			for(CUnit *caster = *firstVisibleUnit; caster; caster = caster->link.next) {
@@ -195,7 +218,8 @@ continue the last order.
 					totalCasters[caster->playerId]++;
 
 					if(bestCaster[caster->playerId]
-						&& caster != bestCaster[caster->playerId]) {
+						&& caster != bestCaster[caster->playerId]
+						&& !isPartnerInOrder(bestCaster[caster->playerId], caster, orderId)) {
 						tryLastOrder(caster);
 						caster->userActionFlags = 0;
 					}
@@ -226,10 +250,34 @@ continue the last order.
 		}
 
 		//Runs smartcast for each order and prepares for next frame
+		//Archon's orders doesn't work now:
+		//Archon Merge and Dark Archon Meld buttons doesn't set userActionFlags on the unit
 		void runSmarCast() {
-			smartCastOrder(OrderId::PsiStorm);
+			smartCastOrder(OrderId::WarpingArchon);
 			smartCastOrder(OrderId::FireYamatoGun1);
+			smartCastOrder(OrderId::MagnaPulse);
+			smartCastOrder(OrderId::DarkSwarm);
+			smartCastOrder(OrderId::CastParasite);
+			smartCastOrder(OrderId::SummonBroodlings);
+			smartCastOrder(OrderId::EmpShockwave);
+			smartCastOrder(OrderId::NukePaint);
+			smartCastOrder(OrderId::PlaceMine);
+			smartCastOrder(OrderId::PlaceScanner);
+			smartCastOrder(OrderId::DefensiveMatrix);
+			smartCastOrder(OrderId::PsiStorm);
+			smartCastOrder(OrderId::Irradiate);
+			smartCastOrder(OrderId::Plague);
+			smartCastOrder(OrderId::Consume);
+			smartCastOrder(OrderId::Ensnare);
+			smartCastOrder(OrderId::StasisField);
+			smartCastOrder(OrderId::Hallucianation1);
+			smartCastOrder(OrderId::Restoration);
+			smartCastOrder(OrderId::CastDisruptionWeb);
 			smartCastOrder(OrderId::CastMindControl);
+			smartCastOrder(OrderId::WarpingDarkArchon);
+			smartCastOrder(OrderId::CastFeedback);
+			smartCastOrder(OrderId::CastOpticalFlare);
+			smartCastOrder(OrderId::CastMaelstrom);
 
 			prepareUnitsForNextFrame();
 		}
