@@ -32,37 +32,9 @@ continue the last order.
 	#include <cstdio>
 
 	//Here we store our helpers for smart casting
-	namespace {
-		//Get a COrder pointer with the current order
-		COrder *getCurrentOrder(CUnit *unit) {
-			static COrder main;
-			main.prev = NULL;
-			main.next = NULL;
-			main.orderId = (u16)unit->mainOrderId;
-			main.unitId = unit->buildQueue[unit->buildQueueSlot];
-			main.target.unit = CUnit::getFromIndex(unit->orderTarget.unit->getIndex());
-			main.target.pt.x = unit->orderTarget.pt.x;
-			main.target.pt.y = unit->orderTarget.pt.y;
-
-			return &main;
-		}
-
-		//Get a COrder pointer with the last order
-		COrder *getLastOrder(CUnit *unit) {
-			static COrder last;
-			last.prev = NULL;
-			last.next = NULL;
-			last.orderId = (u16)unit->_unknown_0x086;
-			last.unitId = unit->_unknown_0x066;
-			last.target.unit = CUnit::getFromIndex(unit->_unknown_0x052);
-			last.target.pt.x = unit->secondaryOrderPos.x;
-			last.target.pt.y = unit->secondaryOrderPos.y;
-
-			return &last;
-		};
-
+	namespace smartCasting {
 		//Get a COrder pointer with a custom order
-		COrder *createOrder(u16 orderId = OrderId::Nothing2, u8 unitId = 0, CUnit *target = NULL, u16 posX = 0, u16 posY = 0){
+		COrder *createOrder(u16 orderId = OrderId::Nothing2, u16 unitId = 0, CUnit *target = NULL, u16 posX = 0, u16 posY = 0){
 			static COrder thisOrder;
 			thisOrder.prev = NULL;
 			thisOrder.next = NULL;
@@ -75,23 +47,45 @@ continue the last order.
 			return &thisOrder;
 		}
 
+		//Get a COrder pointer with the current order
+		inline COrder *getCurrentOrder(CUnit *unit) {
+			return createOrder((u16)unit->mainOrderId,
+				unit->buildQueue[unit->buildQueueSlot],
+				unit->orderTarget.unit,
+				unit->orderTarget.pt.x,
+				unit->orderTarget.pt.y);
+		}
+
+		//Get a COrder pointer with the last order
+		inline COrder *getLastOrder(CUnit *unit) {
+			return createOrder((u16)unit->_unknown_0x086,
+				unit->_unknown_0x066,
+				CUnit::getFromIndex(unit->_unknown_0x052),
+				unit->secondaryOrderPos.x,
+				unit->secondaryOrderPos.y);
+		}
+
 		//Stores all variables of COrder in the unit using unused members of CUnit
-		void saveAsLastOrder(CUnit *unit, COrder *lastOrder = NULL) {
+		inline void saveAsLastOrder(CUnit *unit, COrder *lastOrder = NULL) {
 			if(lastOrder) {
 				unit->_unknown_0x086 = (u8)lastOrder->orderId;
 				unit->_unknown_0x066 = lastOrder->unitId;
-				unit->_unknown_0x052 = lastOrder->target.unit->getIndex();
+
+				u32 targetIndex = 0;
+				if(lastOrder->target.unit)
+					targetIndex = lastOrder->target.unit->getIndex();
+
+				unit->_unknown_0x052 = targetIndex;
 				unit->secondaryOrderPos.x = lastOrder->target.pt.x;
 				unit->secondaryOrderPos.y = lastOrder->target.pt.y;
 			}
 			else {
-				COrder *order = createOrder();
 				saveAsLastOrder(unit, getCurrentOrder(unit));
 			}
 		}
 
 		//Stores all variables of COrder in the variables of the current order
-		void saveAsMainOrder(CUnit *unit, COrder *mainOrder) {
+		inline void saveAsMainOrder(CUnit *unit, COrder *mainOrder) {
 			if(mainOrder) {
 				unit->mainOrderId = (u8)mainOrder->orderId;
 				unit->buildQueue[unit->buildQueueSlot] = mainOrder->unitId;
@@ -105,15 +99,23 @@ continue the last order.
 		//1) resets the variables of the current order
 		//2) issues the COrder newOrder
 		//3) stores the newOrder's variables in the unit's last order variables
-		void setOrderInUnit(CUnit *unit, COrder *newOrder = NULL) {
-			COrder *nothingOrder = createOrder();
+		inline void setOrderInUnit(CUnit *unit, COrder *newOrder = NULL) {
 			if(newOrder) {
-				saveAsMainOrder(unit, nothingOrder);
-				unit->order((u8)newOrder->orderId, newOrder->target.pt.x, newOrder->target.pt.y, newOrder->target.unit, newOrder->unitId, true);
+				//If the order is the same, just change the current targets
+				if(newOrder->orderId == unit->mainOrderId) {
+					saveAsMainOrder(unit, newOrder);
+				}
+				//If the order is the different, clean and queue...
+				else {
+					saveAsMainOrder(unit, createOrder());
+					unit->order((u8)newOrder->orderId, newOrder->target.pt.x, newOrder->target.pt.y, newOrder->target.unit, newOrder->unitId, true);
+				}
+				//Save the variables
 				saveAsLastOrder(unit, newOrder);
 			}
+			//If no order... do the same with a Nothing2 order
 			else {
-				setOrderInUnit(unit, nothingOrder);
+				setOrderInUnit(unit, createOrder());
 			}
 		}
 
@@ -121,34 +123,38 @@ continue the last order.
 		//1) If the user has interacted with the unit
 		//2) if the unit's mainOrderId is the same as the asked orderId
 		//3) If the last order is different from the asked orderId or is allowed to overrun orders
-		bool isCasterValidForSmartCast(CUnit *unit, u8 orderId, bool allowOverrun = false) {
+		inline bool isCasterValidForOrder(CUnit *unit, u8 orderId) {
 			if(unit
 				&& unit->userActionFlags == 2
 				&& unit->mainOrderId == orderId) {
-				COrder *last = getLastOrder(unit);
-				if(last->orderId != orderId
-					|| allowOverrun) {
-					return true;
-				}
+				return true;
+			}
+			return false;
+		}
+
+		//Checks if the new order is different from the last
+		inline bool isOverruningLastOrder(CUnit *unit, u8 orderId) {
+			if(getLastOrder(unit)->orderId == orderId) {
+				return true;
 			}
 			return false;
 		}
 
 		//Checks of the orderId requires two units (warp archon)
-		bool isCouplesOrder(u8 orderId) {
+		inline bool isCouplesOrder(u8 orderId) {
 			switch(orderId) {
 				case OrderId::WarpingArchon:
 				case OrderId::WarpingDarkArchon:
 					return true;
 					break;
 				default:
-					return false;
 					break;
 			}
+			return false;
 		}
 
 		//Checks if two units are partners in a 2-units order
-		bool isPartnerInOrder(CUnit *unit1, CUnit *unit2, u8 orderId) {
+		inline bool isPartnerInOrder(CUnit *unit1, CUnit *unit2, u8 orderId) {
 			if(unit1 && unit2 && isCouplesOrder(orderId)
 				&& unit1->orderTarget.unit == unit2
 				&& unit2->orderTarget.unit == unit1) {
@@ -158,92 +164,118 @@ continue the last order.
 		}
 
 		//Returns the best caster running orderId for player playerId
-		CUnit *getBestCaster(u8 orderId, u8 playerId, bool allowOverrun = false) {
-			CUnit *bestCaster = NULL;
-			for(CUnit *otherCaster = *firstVisibleUnit; otherCaster; otherCaster = otherCaster->link.next) {
-				if(otherCaster->playerId == playerId
-					&& isCasterValidForSmartCast(otherCaster, orderId, allowOverrun)) {
-					if(bestCaster) {
-						//Evaluate "scores"
-						//In this case, score = energy
-						if(bestCaster->energy < otherCaster->energy) {
-							bestCaster = otherCaster;
-						}
+		CUnit **getBestCasters(u8 orderId) {
+			static CUnit *bestCasterClean[8];
+			static CUnit *bestCasterOverrun[8];
+
+			static CUnit *bestCasterArray[8];
+
+			for(int i = 0; i < 8; i++) {
+				bestCasterClean[i] = NULL;
+				bestCasterOverrun[i] = NULL;
+			}
+
+			for(CUnit *caster = *firstVisibleUnit; caster; caster = caster->link.next) {
+				if(isCasterValidForOrder(caster, orderId)) {
+
+					u8 p_id = caster->playerId;
+
+					//If is clean order (different than the last one), we have a winner
+					if(!isOverruningLastOrder(caster, orderId)
+						&& (!bestCasterClean[p_id]
+						|| bestCasterClean[p_id]->energy < caster->energy)) {
+						bestCasterClean[p_id] = caster;
 					}
-					else bestCaster = otherCaster;
+
+
+					//Store in case we don't have a winner (clean caster)
+					//We're going to need this if we can't find a new caster
+					if(!bestCasterOverrun[p_id]
+						|| bestCasterOverrun[p_id]->energy < caster->energy) {
+						bestCasterOverrun[p_id] = caster;
+					}
+
 				}
 			}
-			if(bestCaster || allowOverrun)
-				return bestCaster;
-			else return getBestCaster(orderId, playerId, true);
+
+			//For each player, store the caster
+			for(int i = 0; i < 8; i++) {
+				bestCasterArray[i] = (bestCasterClean[i] == NULL ? bestCasterOverrun[i] : bestCasterClean[i]);
+			}
+
+			return bestCasterArray;
 		}
 
 		//Issued the last order to unit
 		//If the last order was completed, orders to idle
-		void tryLastOrder(CUnit *unit) {
-			COrder *last = getLastOrder(unit);
-			if(unit->orderSignal) {
+		inline void tryLastOrder(CUnit *unit) {
+			if(unit->orderSignal == 2) {
 				setOrderInUnit(unit);
 				unit->orderSignal = 0;
 			}
 			else
-				setOrderInUnit(unit, last);
+				setOrderInUnit(unit, getLastOrder(unit));
 		}
 
 		//Smartcast behaviour
-		void smartCastOrder(u8 orderId) {
-			CUnit *bestCaster[8];
+		inline void smartCastOrder(u8 orderId) {
+			CUnit **bestCasterArray = getBestCasters(orderId);
 			long int target_x[8];
 			long int target_y[8];
 			u16 totalCasters[8];
 
+			//Set if we can find at leat one unit new-casting the order
+			bool atLeastOneCaster = false;
 			for(int i = 0; i < 8; i++){
-				bestCaster[i] = getBestCaster(orderId, i);
-				if(bestCaster[i]) {
-					bestCaster[i]->userActionFlags = 0;
+				if(bestCasterArray[i]) {
+					bestCasterArray[i]->userActionFlags = 0;
+					atLeastOneCaster = true;
 				}
 				target_x[i] = 0;
 				target_y[i] = 0;
 				totalCasters[i] = 0;
 			}
-	 
-			//Find the best caster
-			//Order other units to continue with the lasts orders
-			for(CUnit *caster = *firstVisibleUnit; caster; caster = caster->link.next) {
-				if(caster->userActionFlags == 2
-					&& caster->mainOrderId == orderId) {
 
-					target_x[caster->playerId] += caster->orderTarget.pt.x;
-					target_y[caster->playerId] += caster->orderTarget.pt.y;
-					totalCasters[caster->playerId]++;
+			if(atLeastOneCaster) {
+				//Order other units to continue with the lasts orders
+				for(CUnit *caster = *firstVisibleUnit; caster; caster = caster->link.next) {
+					if(caster->userActionFlags == 2
+						&& caster->mainOrderId == orderId) {
 
-					if(bestCaster[caster->playerId]
-						&& caster != bestCaster[caster->playerId]
-						&& !isPartnerInOrder(bestCaster[caster->playerId], caster, orderId)) {
-						tryLastOrder(caster);
+						target_x[caster->playerId] += caster->orderTarget.pt.x;
+						target_y[caster->playerId] += caster->orderTarget.pt.y;
+						totalCasters[caster->playerId]++;
+
+						//Checks if the unit is the partner of the current best
+						//This is going to help (eventually) with smart casting archon warp and dark archon meld
+						if(!isPartnerInOrder(bestCasterArray[caster->playerId], caster, orderId)) {
+							tryLastOrder(caster);
+						}
+
+						//Unset the user flags (To avoid mistakes in the next frame)
+						caster->userActionFlags = 0;
 					}
-					caster->userActionFlags = 0;
+				}
+
+				//Fix the target point for ground spells
+				//Ground spells like psi storm, ensnare, lockdown
+				for(int j = 0; j < 8; j++) {
+					if(bestCasterArray[j]
+						&& !bestCasterArray[j]->orderTarget.unit
+						&& totalCasters[j]) {
+						target_x[j] /= totalCasters[j];
+						target_y[j] /= totalCasters[j];
+
+						bestCasterArray[j]->orderTarget.pt.x = (u16)target_x[j];
+						bestCasterArray[j]->orderTarget.pt.y = (u16)target_y[j];
+					}
 				}
 			}
-
-			//If the order is requires a point target, set the correct point
-			for(int i = 0; i < 8; i++) {
-				if(bestCaster[i]
-					&& !bestCaster[i]->orderTarget.unit
-					&& totalCasters[i]) {
-					target_x[i] /= totalCasters[i];
-					target_y[i] /= totalCasters[i];
-
-					bestCaster[i]->orderTarget.pt.x = (u16)target_x[i];
-					bestCaster[i]->orderTarget.pt.y = (u16)target_y[i];
-				}
-			}
-
 		}
 
 		//Sets flags and saves last order
-		void prepareUnitsForNextFrame() {
-			for (CUnit *unit = *firstVisibleUnit; unit; unit = unit->link.next) {
+		inline void prepareUnitsForNextFrame() {
+			for(CUnit *unit = *firstVisibleUnit; unit; unit = unit->link.next) {
 				//Stores the last order for smartCast
 				saveAsLastOrder(unit);
 			}
@@ -252,8 +284,7 @@ continue the last order.
 		//Runs smartcast for each order and prepares for next frame
 		//Archon's orders doesn't work now:
 		//Archon Merge and Dark Archon Meld buttons doesn't set userActionFlags on the unit
-		void runSmarCast() {
-			smartCastOrder(OrderId::WarpingArchon);
+		inline void runSmarCast() {
 			smartCastOrder(OrderId::FireYamatoGun1);
 			smartCastOrder(OrderId::MagnaPulse);
 			smartCastOrder(OrderId::DarkSwarm);
@@ -262,7 +293,6 @@ continue the last order.
 			smartCastOrder(OrderId::EmpShockwave);
 			smartCastOrder(OrderId::NukePaint);
 			smartCastOrder(OrderId::PlaceMine);
-			smartCastOrder(OrderId::PlaceScanner);
 			smartCastOrder(OrderId::DefensiveMatrix);
 			smartCastOrder(OrderId::PsiStorm);
 			smartCastOrder(OrderId::Irradiate);
@@ -274,7 +304,6 @@ continue the last order.
 			smartCastOrder(OrderId::Restoration);
 			smartCastOrder(OrderId::CastDisruptionWeb);
 			smartCastOrder(OrderId::CastMindControl);
-			smartCastOrder(OrderId::WarpingDarkArchon);
 			smartCastOrder(OrderId::CastFeedback);
 			smartCastOrder(OrderId::CastOpticalFlare);
 			smartCastOrder(OrderId::CastMaelstrom);
@@ -282,6 +311,7 @@ continue the last order.
 			prepareUnitsForNextFrame();
 		}
 	}
+
 
 	namespace hooks {
 
@@ -294,7 +324,7 @@ continue the last order.
 				hooks::updatePsiFieldProviders();
 				
 				//Runs smart casting!!
-				runSmarCast();
+				smartCasting::runSmarCast();
 
 				scbw::setInGameLoopState(false);
 			}
