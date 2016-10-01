@@ -15,6 +15,6 @@ The available tutorials are:
 
 And, for non tutorials, you can check the source for specifics plugins:
 
-- [Smart Casting Interface](https://github.com/KYSXD/GPTP-For-VS2008/wiki/[Source]-Smart-Casting-Interface).
+- [Smart Casting Interface](https://github.com/KYSXD/GPTP-For-VS2008/wiki/%5BSource%5D-Smart-Casting-Interface).
 
 More tutorials will be writed soon.
