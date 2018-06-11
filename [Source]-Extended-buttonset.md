@@ -189,7 +189,7 @@ Now the engine will load all the buttons regardless to the amount of them.
 **There's only one problem:**
 
 Some functions still work with 9 as the total amount of buttons.
-Because of these we still need to add in `buttonsets_inject.cpp` these patches:
+Because of this we still need to add in `buttonsets_inject.cpp` these patches:
 
 	u8 patch1[] = {0x66, 0x3D, 0xF8, 0x0C}; // Allows to search in 0x0C buttons for keyboard shortcut
 	memoryPatch(0x004588C4, patch1, sizeof patch1);
