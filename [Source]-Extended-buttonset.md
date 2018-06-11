@@ -1,4 +1,4 @@
-# [Code source]
+# [Plugin source]
 
 ## Extended buttonset.
 
