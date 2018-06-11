@@ -2,7 +2,7 @@
 
 ## Extended buttonset.
 
-In StarCraft II, the console allows the user to interact with as most as 15 buttons for each unit.
+In StarCraft II, the console allows the user to interact with as many as 15 buttons for each unit.
 
 This tutorial will explain how to implement the same behaviour with **GPTP**.
 
