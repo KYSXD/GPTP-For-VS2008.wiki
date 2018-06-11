@@ -52,7 +52,7 @@ and tries to set all the values to each instance in the current dialog. It fails
 
 For reference, indexes from 1 to 9 are saved to buttons, 10 for the replay's progress bar and -45 to -47 for strings in the replay's buttonset.
 
-As I'm not good with assembler translation, I just made a _patch_ to make SC thing that the current button set is the default one (with only 9 buttons) and let it initialize it. Then I link the remaining buttons to the list and copy the initialization values.
+As I'm not good with assembler translation, I just made a _patch_ to make SC think that the current button set is the default one (with only 9 buttons) and let it initialize it. Then I link the remaining buttons to the list and copy the initialization values.
 
 In `buttonsets_inject.cpp` add the custom function
 
