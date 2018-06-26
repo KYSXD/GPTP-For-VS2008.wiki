@@ -21,7 +21,7 @@ and order the new unit to harvest or enter the target.
 
 ### Files edited:
 
-	hooks/rally_point.cpp
+    hooks/rally_point.cpp
 
 ### Details:
 
@@ -43,8 +43,8 @@ _Check if the target can be harvested._
 First, we need to locate the rally target.
 The `CUnit` structure stores the rally point:
 
-	CUnit *factory;
-	factory->rally; \\Here is stored the rally target or point
+    CUnit *factory;
+    factory->rally; \\Here is stored the rally target or point
 
 Here, `rally` is a structure with 2 members:
 
@@ -53,43 +53,48 @@ Here, `rally` is a structure with 2 members:
 
 First, we need to check if the target rally exist:
 
-	CUnit *rallyTarget = factory->rally.unit;
-	if(rallyTarget != NULL) {
-		//We are going to add our code here
-	}
+    CUnit *rallyTarget = factory->rally.unit;
+    if(rallyTarget != NULL) {
+        //We are going to add our code here
+    }
 
 Also check if the unit is a resource container,
 this is done compairing the unit's flags
 in `units_dat` _namespace_
 with the ones in `UnitProperty` _namespace_:
 
-	CUnit *rallyTarget;
-	units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer;
+    CUnit *rallyTarget;
+    units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer;
 
 This expresion returns true if the unit has `ResourceContainer` flag.
 
 Finally, we need to check if the unit is a worker:
 
-	CUnit *unit;
-	units_dat::BaseProperty[unit->id] & UnitProperty::Worker;
+    CUnit *unit;
+    units_dat::BaseProperty[unit->id] & UnitProperty::Worker;
 
 Adding these to the _if_ statement we have the following lines:
 
-	void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
-
-		if(factory->rally.unit == factory || !(factory->rally.pt.x)) return;
-
-		//First part of our plugin: Harvest
-		CUnit *rallyTarget = factory->rally.unit;
-		if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
-			&& rallyTarget != NULL
-			&& units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
-			//We are going to add our code here
-		}
-
-		if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
-		//(...Some lines...)
-	}
+    void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
+        //Do nothing if the rally target is the factory itself or the rally target position is 0
+        if (
+            factory != NULL && 
+            factory->isFactory() && 
+            factory->rally.unit != factory && 
+            factory->rally.pt.x != 0
+        )
+        {
+            //First part of our plugin: Harvest
+            CUnit *rallyTarget = factory->rally.unit;
+            if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
+                && rallyTarget != NULL
+                && units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
+                //We are going to add our code here
+            }
+            if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
+            //(...Some lines...)
+        }
+    }
 
 **Step 2:**
 _Manage vespene gas containers._
@@ -110,11 +115,11 @@ the values of `UnitId` _namespace_:
 Because this values are consecutive,
 we only need to check if our target's id is in this range:
 
-	CUnit *rallyTarget;
-	if(UnitId::ResourceMineralField <= rallyTarget->id
-		&& rallyTarget->id <= UnitId::ResourceMineralFieldType3) {
-		//We are going to add our code here
-	}
+    CUnit *rallyTarget;
+    if(UnitId::ResourceMineralField <= rallyTarget->id
+        && rallyTarget->id <= UnitId::ResourceMineralFieldType3) {
+        //We are going to add our code here
+    }
 
 To check for vespene gas containers,
 the target must be a completed unit
@@ -122,43 +127,47 @@ and the owner must be the same as the new unit (or the factory):
 
 Checking if the unit is complete is done with:
 
-	CUnit *rallyTarget;
-	rallyTarget->status & UnitStatus::Completed;
+    CUnit *rallyTarget;
+    rallyTarget->status & UnitStatus::Completed;
 
 This expresion returns true if the unit has `Completed` flag.
 
 And, for the owner:
 
-	CUnit *factory;
-	CUnit *rallyTarget;
-	if(factory->playerId == rallyTarget->playerId) {
-		//We are going to add our code here
-	}
+    CUnit *factory;
+    CUnit *rallyTarget;
+    if(factory->playerId == rallyTarget->playerId) {
+        //We are going to add our code here
+    }
 
 So, adding this lines in our code we have the following:
 
-	void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
-
-		if(factory->rally.unit == factory || !(factory->rally.pt.x)) return;
-
-		//First part of our plugin: Harvest
-		CUnit *rallyTarget = factory->rally.unit;
-		if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
-			&& rallyTarget != NULL
-			&& units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
-
-			//Check if 'is mineral' or 'owned gas depot'
-			if((UnitId::ResourceMineralField <= rallyTarget->id
-				&& rallyTarget->id <= UnitId::ResourceMineralFieldType3)
-				|| (rallyTarget->status & UnitStatus::Completed
-					&& factory->playerId == rallyTarget->playerId)) {
-					//We are going to add our code here
-			}
-		}
-
-		if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
-		//(...Some lines...)
-	}
+    void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
+        //Do nothing if the rally target is the factory itself or the rally target position is 0
+        if (
+            factory != NULL && 
+            factory->isFactory() && 
+            factory->rally.unit != factory && 
+            factory->rally.pt.x != 0
+        )
+        {
+            //First part of our plugin: Harvest
+            CUnit *rallyTarget = factory->rally.unit;
+            if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
+                && rallyTarget != NULL
+                && units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
+                //Check if 'is mineral' or 'owned gas depot'
+                if((UnitId::ResourceMineralField <= rallyTarget->id
+                    && rallyTarget->id <= UnitId::ResourceMineralFieldType3)
+                    || (rallyTarget->status & UnitStatus::Completed
+                        && factory->playerId == rallyTarget->playerId)) {
+                        //We are going to add our code here
+                }
+            }
+            if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
+            //(...Some lines...)
+        }
+    }
 
 
 **Step 3:**
@@ -168,7 +177,7 @@ We have located an available harvest target,
 now we are going to add a harvest order,
 the `CUnit` structure has a function to do this:
 
-	void orderTo(u8 orderId, const CUnit *target = NULL);
+    void orderTo(u8 orderId, const CUnit *target = NULL);
 
 Here:
 
@@ -178,36 +187,40 @@ Order's id can be found in `OrderId` _namespace_.
 
 In order to make our unit harvest the target, we add the lines:
 
-	CUnit *unit, *rallyTarget;
-	unit->orderTo(OrderId::Harvest1, rallyTarget);
-	return; //To do not check the rest of the code
+    CUnit *unit, *rallyTarget;
+    unit->orderTo(OrderId::Harvest1, rallyTarget);
+    return; //To do not check the rest of the code
 
 So now our code looks like:
 
-	void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
-
-		if(factory->rally.unit == factory || !(factory->rally.pt.x)) return;
-
-		//First part of our plugin: Harvest
-		CUnit *rallyTarget = factory->rally.unit;
-		if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
-			&& rallyTarget != NULL
-			&& units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
-
-			//Check if 'is mineral' or 'owned gas depot'
-			if((UnitId::ResourceMineralField <= rallyTarget->id
-				&& rallyTarget->id <= UnitId::ResourceMineralFieldType3)
-				|| (rallyTarget->status & UnitStatus::Completed
-					&& factory->playerId == rallyTarget->playerId)) {
-				//Order to harvest
-				unit->orderTo(OrderId::Harvest1, rallyTarget);
-				return;
-			}
-		}
-
-		if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
-		//(...Some lines...)
-	}
+    void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
+        //Do nothing if the rally target is the factory itself or the rally target position is 0
+        if (
+            factory != NULL && 
+            factory->isFactory() && 
+            factory->rally.unit != factory && 
+            factory->rally.pt.x != 0
+        )
+        {
+            //First part of our plugin: Harvest
+            CUnit *rallyTarget = factory->rally.unit;
+            if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
+                && rallyTarget != NULL
+                && units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
+                //Check if 'is mineral' or 'owned gas depot'
+                if((UnitId::ResourceMineralField <= rallyTarget->id
+                    && rallyTarget->id <= UnitId::ResourceMineralFieldType3)
+                    || (rallyTarget->status & UnitStatus::Completed
+                        && factory->playerId == rallyTarget->playerId)) {
+                    //Order to harvest
+                    unit->orderTo(OrderId::Harvest1, rallyTarget);
+                    return;
+                }
+            }
+            if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
+            //(...Some lines...)
+        }
+    }
 
 **Step 4:**
 _Check if the target can be entered._
@@ -219,7 +232,7 @@ For this, only check if the target unit exist
 and can be entered by the unit.
 SC:BW has a function for this in `scbw` _namespace_:
 
-	bool canBeEnteredBy(const CUnit* transport, const CUnit* unit);
+    bool canBeEnteredBy(const CUnit* transport, const CUnit* unit);
 
 _This function checks whether (transport) has any status effects (Lockdown,
 Maelstrom, etc.), is owned by the same player, and has enough space for
@@ -231,80 +244,87 @@ status effects. Note that this function is affected by the EXE edits
 
 Adding these lines:
 
-	void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
-
-		if(factory->rally.unit == factory || !(factory->rally.pt.x)) return;
-
-		//First part of our plugin: Harvest
-		CUnit *rallyTarget = factory->rally.unit;
-		if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
-			&& rallyTarget != NULL
-			&& units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
-
-			//Check if 'is mineral' or 'owned gas depot'
-			if((UnitId::ResourceMineralField <= rallyTarget->id
-				&& rallyTarget->id <= UnitId::ResourceMineralFieldType3)
-				|| (rallyTarget->status & UnitStatus::Completed
-					&& factory->playerId == rallyTarget->playerId)) {
-				//Order to harvest
-				unit->orderTo(OrderId::Harvest1, rallyTarget);
-				return;
-			}
-		}
-
-		//Second part of our plugin: Enter the unit
-		if(rallyTarget != NULL
-			&& scbw::canBeEnteredBy(rallyTarget, unit)) {
-			//We are going to add our code here
-		}
-
-		if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
-		//(...Some lines...)
-	}
+    void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
+        //Do nothing if the rally target is the factory itself or the rally target position is 0
+        if (
+            factory != NULL && 
+            factory->isFactory() && 
+            factory->rally.unit != factory && 
+            factory->rally.pt.x != 0
+        )
+        {
+            //First part of our plugin: Harvest
+            CUnit *rallyTarget = factory->rally.unit;
+            if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
+                && rallyTarget != NULL
+                && units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
+                //Check if 'is mineral' or 'owned gas depot'
+                if((UnitId::ResourceMineralField <= rallyTarget->id
+                    && rallyTarget->id <= UnitId::ResourceMineralFieldType3)
+                    || (rallyTarget->status & UnitStatus::Completed
+                        && factory->playerId == rallyTarget->playerId)) {
+                    //Order to harvest
+                    unit->orderTo(OrderId::Harvest1, rallyTarget);
+                    return;
+                }
+            }
+            //Second part of our plugin: Enter the unit
+            if(rallyTarget != NULL
+                && scbw::canBeEnteredBy(rallyTarget, unit)) {
+                //We are going to add our code here
+            }
+            if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
+            //(...Some lines...)
+        }
+    }
 
 **Step 5:**
 _Order to enter._
 
+
 Like the _step 3_, we need to order our unit to enter the target:
 
-	CUnit *unit, *rallyTarget;
-	unit->orderTo(OrderId::EnterTransport, rallyTarget);
-	return; //To do not check the rest of the code
+    CUnit *unit, *rallyTarget;
+    unit->orderTo(OrderId::EnterTransport, rallyTarget);
+    return; //To do not check the rest of the code
 
 Finally, our code looks like this:
 
-	void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
-
-		if(factory->rally.unit == factory || !(factory->rally.pt.x)) return;
-
-		//First part of our plugin: Harvest
-		CUnit *rallyTarget = factory->rally.unit;
-		if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
-			&& rallyTarget != NULL
-			&& units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
-
-			//Check if 'is mineral' or 'owned gas depot'
-			if((UnitId::ResourceMineralField <= rallyTarget->id
-				&& rallyTarget->id <= UnitId::ResourceMineralFieldType3)
-				|| (rallyTarget->status & UnitStatus::Completed
-					&& factory->playerId == rallyTarget->playerId)) {
-				//Order to harvest
-				unit->orderTo(OrderId::Harvest1, rallyTarget);
-				return;
-			}
-		}
-
-		//Second part of our plugin: Enter the unit
-		if(rallyTarget != NULL
-			&& scbw::canBeEnteredBy(rallyTarget, unit)) {
-			//Order to enter the target
-			unit->orderTo(OrderId::EnterTransport, rallyTarget);
-			return;
-		}
-
-		if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
-		//(...Some lines...)
-	}
+    void orderNewUnitToRally(CUnit* unit, CUnit* factory) {
+        //Do nothing if the rally target is the factory itself or the rally target position is 0
+        if (
+            factory != NULL && 
+            factory->isFactory() && 
+            factory->rally.unit != factory && 
+            factory->rally.pt.x != 0
+        )
+        {
+            //First part of our plugin: Harvest
+            CUnit *rallyTarget = factory->rally.unit;
+            if(units_dat::BaseProperty[unit->id] & UnitProperty::Worker
+                && rallyTarget != NULL
+                && units_dat::BaseProperty[rallyTarget->id] & UnitProperty::ResourceContainer) {
+                //Check if 'is mineral' or 'owned gas depot'
+                if((UnitId::ResourceMineralField <= rallyTarget->id
+                    && rallyTarget->id <= UnitId::ResourceMineralFieldType3)
+                    || (rallyTarget->status & UnitStatus::Completed
+                        && factory->playerId == rallyTarget->playerId)) {
+                    //Order to harvest
+                    unit->orderTo(OrderId::Harvest1, rallyTarget);
+                    return;
+                }
+            }
+            //Second part of our plugin: Enter the unit
+            if(rallyTarget != NULL
+                && scbw::canBeEnteredBy(rallyTarget, unit)) {
+                //Order to enter the target
+                unit->orderTo(OrderId::EnterTransport, rallyTarget);
+                return;
+            }
+            if(factory->rally.unit && factory->rally.unit->playerId == unit->playerId)
+            //(...Some lines...)
+        }
+    }
 
 ### Result:
 
