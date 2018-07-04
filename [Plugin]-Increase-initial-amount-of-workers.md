@@ -185,17 +185,13 @@ To a `switch` statement:
 
     switch(playerTable[playerId].race) {
         case RaceId::Zerg:
-            unitId = UnitId::ZergDrone;
-            break;
+            unitId = UnitId::ZergDrone; break;
         case RaceId::Terran:
-            unitId = UnitId::TerranSCV;
-            break;
+            unitId = UnitId::TerranSCV; break;
         case RaceId::Protoss:
-            unitId = UnitId::ProtossProbe;
-            break;
+            unitId = UnitId::ProtossProbe; break;
         default:
-            unitId = UnitId::None;
-            break;
+            unitId = UnitId::None; break;
     }
 
 Also, as this assignation is the same for each unit
@@ -204,7 +200,7 @@ before the _newly created_ `for` loop.
 
 ### The result
 
-Now our function void `CreateInitialMeleeUnits()`
+Now our function void `CreateInitialMeleeUnits()` looks like this:
 
     void CreateInitialMeleeUnits() {
     
@@ -240,17 +236,13 @@ Now our function void `CreateInitialMeleeUnits()`
                     CUnit* created_unit;
                     switch(playerTable[playerId].race) {
                         case RaceId::Zerg:
-                            unitId = UnitId::ZergDrone;
-                            break;
+                            unitId = UnitId::ZergDrone; break;
                         case RaceId::Terran:
-                            unitId = UnitId::TerranSCV;
-                            break;
+                            unitId = UnitId::TerranSCV; break;
                         case RaceId::Protoss:
-                            unitId = UnitId::ProtossProbe;
-                            break;
+                            unitId = UnitId::ProtossProbe; break;
                         default:
-                            unitId = UnitId::None;
-                            break;
+                            unitId = UnitId::None; break;
                     }
                     const int InitialWorkerAmount = 12;
                     for(int current = 0; current < InitialWorkerAmount; current++) {
